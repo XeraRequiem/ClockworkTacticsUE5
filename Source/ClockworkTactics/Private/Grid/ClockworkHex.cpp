@@ -26,6 +26,9 @@ AClockworkHex::AClockworkHex() :
 	HexMesh = CreateDefaultSubobject<UStaticMeshComponent>(FName("HexMesh"));
 	HexMesh->SetupAttachment(RootComponent);
 
+	HexOutlineMesh = CreateDefaultSubobject<UStaticMeshComponent>(FName("HexOutlineMesh"));
+	HexOutlineMesh->SetupAttachment(HexMesh);
+
 	OccupationLocation = CreateDefaultSubobject<USceneComponent>(FName("OccupationSpot"));
 	OccupationLocation->SetupAttachment(HexMesh);
 }

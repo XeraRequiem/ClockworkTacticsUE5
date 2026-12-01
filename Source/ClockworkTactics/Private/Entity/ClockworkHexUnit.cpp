@@ -253,6 +253,10 @@ void AClockworkHexUnit::MoveToReservedHex(float dt)
 		//UE_LOG(LogHex, Verbose, TEXT("Moving To Reserved Hex %f"), (PercentToTarget * 100.0f));
 
 		FVector WorldLocation = FMath::Lerp(OccupiedHex->GetOccupationLocation(), ReservedHex->GetOccupationLocation(), PercentToTarget);
+
+		FVector ForwardDirection = WorldLocation - GetActorLocation();
+		SetActorRotation(FRotator(0, ForwardDirection.Rotation().Yaw, 0));
+
 		SetActorLocation(WorldLocation);
 
 		if (PercentToTarget >= 1.0f)

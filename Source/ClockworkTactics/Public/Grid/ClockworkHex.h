@@ -51,6 +51,9 @@ protected:
 	TObjectPtr<UStaticMeshComponent> HexMesh;
 
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
+	TObjectPtr<UStaticMeshComponent> HexOutlineMesh;
+
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	TObjectPtr<USceneComponent> OccupationLocation;
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere)
