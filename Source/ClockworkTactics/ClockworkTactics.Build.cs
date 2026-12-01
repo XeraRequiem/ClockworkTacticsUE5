@@ -11,9 +11,11 @@ public class ClockworkTactics : ModuleRules
 				"Core",
 				"CoreUObject",
 				"Engine",
+				"EnhancedInput",
+				"InputCore",
 				"Json",
 				"JsonUtilities",
-				"InputCore"
+				"UMG"
 		  });
 
 		  PrivateDependencyModuleNames.AddRange(new string[] {

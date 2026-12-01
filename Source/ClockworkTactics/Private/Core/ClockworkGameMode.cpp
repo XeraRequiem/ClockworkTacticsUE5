@@ -1,16 +1,20 @@
 // Required
 #include "Core/ClockworkGameMode.h"
 
+// Game
+#include "Core/Player/ClockworkPawn.h"
+#include "Core/Player/ClockworkPlayerController.h"
+
 
 //-------------------------
 // Constructor
 //-------------------------
 
 AClockworkGameMode::AClockworkGameMode() :
-	Super(),
-	CharacterClass(AClockworkCharacter::StaticClass())
+	Super()
 {
-	DefaultPawnClass = CharacterClass;
+	DefaultPawnClass = AClockworkPawn::StaticClass();
+	PlayerControllerClass = AClockworkPlayerController::StaticClass();
 }
 
 

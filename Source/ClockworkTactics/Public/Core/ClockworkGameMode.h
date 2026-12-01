@@ -4,8 +4,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 
-// Game
-#include "Core/ClockworkCharacter.h"
+// Game"
 #include "Core/ClockworkStatics.h"
 #include "Grid/ClockworkGrid.h"
 
@@ -236,9 +235,6 @@ class AClockworkGameMode : public AGameModeBase
 	//-------------------------
 public:
 	// --------------- Class Defaults --------------- //
-
-	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<AClockworkCharacter> CharacterClass;
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<AClockworkGrid> GridClass;
