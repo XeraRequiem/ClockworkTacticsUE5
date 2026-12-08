@@ -7,9 +7,14 @@
 // Generated
 #include "ClockworkPlayerController.generated.h"
 
+
+// Engine
 class UInputMappingContext;
 class UInputAction;
 struct FInputActionValue;
+
+// Game
+class AClockworkHexCharacter;
 
 
 //-------------------------
@@ -29,6 +34,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	UInputMappingContext* DefaultMappingContext;
 
+private:
+	UPROPERTY()
+	TSubclassOf<AClockworkHexCharacter> PendingHexCharacterClass;
+
 
 	//-------------------------
 	// Constructor
@@ -44,4 +53,19 @@ public:
 
 protected:
 	virtual void SetupInputComponent() override;
+
+
+	//-------------------------
+	// API
+	//-------------------------
+
+public:
+	void SetPendingHexCharacterClass(TSubclassOf<AClockworkHexCharacter> HexCharacterClass);
+
+	TSubclassOf<AClockworkHexCharacter> GetPendingHexCharacterClass();
+
+
+	void ClearPendingHexCharacterClass();
+
+	bool HasPendingHexCharacterClass();
 };
