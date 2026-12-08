@@ -48,12 +48,19 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Input)
 	float MoveScalar{ 5.0f };
 
+	/** Rate at which to zoom in/out */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Input)
+	float RotateScalar{ 0.5f };
+
 	// Input Mapping
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input|Actions")
-	UInputAction* ZoomAction;
+	TObjectPtr<UInputAction> ZoomAction;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input|Actions")
-	UInputAction* MoveAction;
+	TObjectPtr<UInputAction> MoveAction;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input|Actions")
+	TObjectPtr<UInputAction> RotateAction;
 
 private:
 	// Components
@@ -97,5 +104,6 @@ private:
 	// Input Mapping
 	void Zoom(const FInputActionValue& Value);
 	void Move(const FInputActionValue& Value);
+	void Rotate(const FInputActionValue& Value);
 };
 

@@ -8,8 +8,9 @@
 #include "EnhancedInputComponent.h"
 #include "GameFramework/FloatingPawnMovement.h"
 #include "GameFramework/SpringArmComponent.h"
-#include "InputMappingContext.h"
-#include "EnhancedInputSubsystems.h"
+
+// Game
+#include "Core/ClockworkTactics.h"
 
 
 //-------------------------
@@ -56,6 +57,9 @@ void AClockworkPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInpu
 
 		// Movement
 		Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AClockworkPawn::Move);
+
+		// Rotation
+		Input->BindAction(RotateAction, ETriggerEvent::Triggered, this, &AClockworkPawn::Rotate);
 	}
 }
 
@@ -66,22 +70,29 @@ void AClockworkPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInpu
 
 void AClockworkPawn::Zoom(const FInputActionValue& Value)
 {
-	float ZoomValue = Value.Get<float>();
-
+	float ZoomValue = Value.Get<float>() * ZoomScalar;
 	if (CameraBoom != nullptr && ZoomValue != 0.0f)
 	{
-		CameraBoom->TargetArmLength = FMath::Clamp(CameraBoom->TargetArmLength + (ZoomValue * ZoomScalar), MinCameraDistance, MaxCameraDistance);
+		CameraBoom->TargetArmLength = FMath::Clamp(CameraBoom->TargetArmLength + ZoomValue, MinCameraDistance, MaxCameraDistance);
 	}
 }
 
 void AClockworkPawn::Move(const FInputActionValue& Value)
 {
-	FVector2D MovementVector = Value.Get<FVector2D>();
-	MovementVector *= MoveScalar;
+	FVector2D MovementVector = Value.Get<FVector2D>() * MoveScalar;
 
 	if ((Controller != nullptr) && (MovementVector != FVector2D::ZeroVector))
 	{
 		AddMovementInput(GetActorForwardVector(), MovementVector.Y);
 		AddMovementInput(GetActorRightVector(), MovementVector.X);
+	}
+}
+
+void AClockworkPawn::Rotate(const FInputActionValue& Value)
+{
+	float RotationValue = Value.Get<float>() * RotateScalar;
+	if (Controller != nullptr && RotationValue != 0.0f)
+	{
+		AddControllerYawInput(RotationValue);
 	}
 }

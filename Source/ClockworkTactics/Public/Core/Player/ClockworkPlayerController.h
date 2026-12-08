@@ -44,14 +44,4 @@ public:
 
 protected:
 	virtual void SetupInputComponent() override;
-
-
-	//-------------------------
-	// Implementation
-	//-------------------------
-
-protected:
-	// Input Mapping
-	void Zoom(const FInputActionValue& Value);
-	void Move(const FInputActionValue& Value);
 };
