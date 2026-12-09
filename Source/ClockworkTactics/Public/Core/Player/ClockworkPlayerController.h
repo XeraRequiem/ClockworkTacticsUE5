@@ -18,6 +18,13 @@ class AClockworkHexCharacter;
 
 
 //-------------------------
+// Delegates
+//-------------------------
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCharacterSpawned, TSubclassOf<AClockworkHexCharacter>, SpawnedCharacter);
+ 
+
+//-------------------------
 // Class
 //-------------------------
 
@@ -31,8 +38,15 @@ class AClockworkPlayerController : public APlayerController
 	 //-------------------------
 
 public:
+	/* Defaults */
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
-	UInputMappingContext* DefaultMappingContext;
+	TObjectPtr<UInputMappingContext> DefaultMappingContext;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> TileSelectAction;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnCharacterSpawned OnCharacterSpawnedCallback;
 
 private:
 	UPROPERTY()
@@ -60,12 +74,24 @@ protected:
 	//-------------------------
 
 public:
+	UFUNCTION(BlueprintCallable)
+	bool HasPendingHexCharacterClass();
+
+	UFUNCTION(BlueprintCallable)
+	void ClearPendingHexCharacterClass();
+
+	UFUNCTION(BlueprintCallable)
 	void SetPendingHexCharacterClass(TSubclassOf<AClockworkHexCharacter> HexCharacterClass);
 
+	UFUNCTION(BlueprintCallable)
 	TSubclassOf<AClockworkHexCharacter> GetPendingHexCharacterClass();
 
 
-	void ClearPendingHexCharacterClass();
+	//-------------------------
+	// Implementation
+	//-------------------------
 
-	bool HasPendingHexCharacterClass();
+protected:
+	UFUNCTION()
+	void SelectTile(const FInputActionValue& Value);
 };

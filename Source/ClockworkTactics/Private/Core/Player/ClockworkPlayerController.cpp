@@ -2,12 +2,15 @@
 #include "Core/Player/ClockworkPlayerController.h"
 
 // Engine
-#include "Core/ClockworkTactics.h"
+#include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 
 // Game
+#include "Core/ClockworkWorldSubsystem.h"
+#include "Core/ClockworkTactics.h"
 #include "Entity/ClockworkHexCharacter.h"
-
+#include "Grid/ClockworkGrid.h"
+#include "Grid/ClockworkHex.h"
 
 //-------------------------
 // Constructor
@@ -36,6 +39,11 @@ void AClockworkPlayerController::SetupInputComponent()
 
 	InputSubsystem->ClearAllMappings();
 	InputSubsystem->AddMappingContext(DefaultMappingContext, 0);
+
+	if (UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent))
+	{
+		Input->BindAction(TileSelectAction, ETriggerEvent::Completed, this, &AClockworkPlayerController::SelectTile);
+	}
 }
 
 
@@ -71,4 +79,73 @@ void AClockworkPlayerController::ClearPendingHexCharacterClass()
 bool AClockworkPlayerController::HasPendingHexCharacterClass()
 {
 	return PendingHexCharacterClass != nullptr;
+}
+
+
+//-------------------------
+// Event Handlers
+//-------------------------
+
+void AClockworkPlayerController::SelectTile(const FInputActionValue& Value)
+{
+	//DrawDebugLine(GetWorld(), GetPawn()->GetActorLocation(), GetPawn()->GetActorLocation() + FVector(0, 0, 100), FColor::Green, false, 1.0f, 0, 5.0f);
+
+	FHitResult HitResult;
+	if (GetHitResultUnderCursorByChannel(ETraceTypeQuery::TraceTypeQuery1, false, HitResult))
+	{
+		// No Actor Hit
+		if (HitResult.GetActor() == nullptr)
+		{
+			UE_LOG(LogClockworkInput, Verbose, TEXT("AClockworkPlayerController::SelectTile: Hit Actor: None"));
+			return;
+		}
+
+		// Hit Hex - Attempt to spawn pending character
+		AClockworkHex* HitHex = Cast<AClockworkHex>(HitResult.GetActor());
+		if (HitHex != nullptr)
+		{
+			
+			if (PendingHexCharacterClass == nullptr)
+			{
+				UE_LOG(LogClockworkInput, Verbose, TEXT("AClockworkPlayerController::SelectTile: Hit Hex: %s -- No Pending Character To Spawn"), *HitHex->GetFriendlyName());
+				return;
+			}
+
+			UClockworkWorldSubsystem* WorldSubsystem = GetWorld()->GetSubsystem<UClockworkWorldSubsystem>();
+			if (WorldSubsystem == nullptr)
+			{
+				UE_LOG(LogClockworkInput, Error, TEXT("AClockworkPlayerController::SelectTile: Failed to spawn Hex Character - WorldSubsystem is nullptr"));
+				return;
+			}
+
+			AClockworkGrid* HexGrid = WorldSubsystem->GetHexGrid();
+			if (HexGrid == nullptr)
+			{
+				UE_LOG(LogClockworkInput, Error, TEXT("AClockworkPlayerController::SelectTile: Failed to spawn Hex Character - HexGrid is nullptr"));
+				return;
+			}
+
+			if (HitHex->CanBeOccupiedBy(PendingHexCharacterClass.GetDefaultObject()))
+			{
+				if (HexGrid->SpawnEntityOnHex(PendingHexCharacterClass, HitHex))
+				{
+					// Alert the UI that the character has been spawned
+					OnCharacterSpawnedCallback.Broadcast(PendingHexCharacterClass);
+
+					ClearPendingHexCharacterClass();
+				}
+			}
+		}
+
+		// Hit Character - Attempt to display character info (To be implemented)
+		AClockworkHexCharacter* HitCharacter = Cast<AClockworkHexCharacter>(HitResult.GetActor());
+		if (HitCharacter != nullptr)
+		{
+			UE_LOG(LogClockworkInput, Verbose, TEXT("AClockworkPlayerController::SelectTile: Hit Character: %s"), *HitCharacter->GetFriendlyName());
+			return;
+		}
+
+		// Hit Other Actor
+		UE_LOG(LogClockworkInput, Verbose, TEXT("AClockworkPlayerController::SelectTile: Hit Actor: %s"), *HitResult.GetActor()->GetName());
+	}
 }

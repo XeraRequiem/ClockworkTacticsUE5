@@ -28,12 +28,24 @@ void UUmgClockworkHexCharacterButton::InitializeWidget(TSubclassOf<AClockworkHex
     CharacterClass = InCharacterClass;
 
     OnWidgetInitialized();
+
+	 AClockworkPlayerController* PlayerController = Cast<AClockworkPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
+	 if (PlayerController != nullptr)
+	 {
+		 PlayerController->OnCharacterSpawnedCallback.AddDynamic(this, &UUmgClockworkHexCharacterButton::HandleCharacterSpawned);
+	 }
 }
+
 
 void UUmgClockworkHexCharacterButton::Deselect()
 {
 	bSelected = false;
 	OnWidgetSelected();
+}
+
+void UUmgClockworkHexCharacterButton::UpdatePlacementCount(bool bIncrement)
+{
+	CurrentPlacementCount += bIncrement ? 1 : -1;
 }
 
 
@@ -60,6 +72,26 @@ void UUmgClockworkHexCharacterButton::HandleOnClicked()
 	}
 
 	ButtonSelectedCallback.Broadcast(this);
-
 	OnWidgetSelected();
+}
+
+void UUmgClockworkHexCharacterButton::HandleCharacterSpawned(TSubclassOf<AClockworkHexCharacter> SpawnedCharacterClass)
+{
+	if (bSelected && SpawnedCharacterClass == CharacterClass)
+	{
+		UpdatePlacementCount(true);
+
+		if (bLimitedPlacement && CurrentPlacementCount >= MaxPlacementCount)
+		{
+			Deselect();
+			SetIsEnabled(false);
+
+			ButtonSelectedCallback.Broadcast(this);
+			OnWidgetSelected();
+		}
+		else
+		{
+			SetIsEnabled(true);
+		}
+	}
 }

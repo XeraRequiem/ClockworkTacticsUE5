@@ -43,6 +43,18 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	bool bSelected{ false };
 
+	/* Whether or not this character can be placed multiple times */
+	UPROPERTY(BlueprintReadOnly)
+	bool bLimitedPlacement{ true };
+
+	/* Max Amount of Times This Character Can Be Placed */
+	UPROPERTY(BlueprintReadOnly)
+	uint8 MaxPlacementCount{ 1 };
+
+	/* Current Amount of Times This Character Has Been Placed */
+	UPROPERTY(BlueprintReadOnly)
+	uint8 CurrentPlacementCount{ 0 };
+
 
 	//-------------------------
 	// Constructor
@@ -63,8 +75,19 @@ public:
 	UFUNCTION()
 	void InitializeWidget(TSubclassOf<AClockworkHexCharacter> InCharacterClass);
 
+
 	UFUNCTION()
 	void Deselect();
+
+
+
+	//-------------------------
+	// Implementation 
+	//-------------------------
+
+private:
+	UFUNCTION()
+	void UpdatePlacementCount(bool bIncrement);
 
 
 	//-------------------------
@@ -77,6 +100,9 @@ protected:
 
 	UFUNCTION(BlueprintCallable)
 	void HandleOnClicked();
+
+	UFUNCTION()
+	void HandleCharacterSpawned(TSubclassOf<AClockworkHexCharacter> SpawnedCharacter);
 
 	// Blueprint Events
 

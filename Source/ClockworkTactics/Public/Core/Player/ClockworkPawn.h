@@ -2,17 +2,19 @@
 
 // Engine
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
 
 // Generated
 #include "ClockworkPawn.generated.h"
 
-class UInputComponent;
+// Components
 class UCameraComponent;
-class UInputAction;
+class UCapsuleComponent;
 class UFloatingPawnMovement;
 class USpringArmComponent;
 
+// Input
+class UInputComponent;
+class UInputAction;
 struct FInputActionValue;
 
 
@@ -52,7 +54,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Input)
 	float RotateScalar{ 0.5f };
 
-	// Input Mapping
+	//----- Input Mapping -----//
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input|Actions")
 	TObjectPtr<UInputAction> ZoomAction;
 
@@ -66,18 +69,18 @@ private:
 	// Components
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
-	UCapsuleComponent* CapsuleComponent;
+	TObjectPtr<UCapsuleComponent> CapsuleComponent;
 
 	/** Camera boom positioning the camera behind the character */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
-	USpringArmComponent* CameraBoom;
+	TObjectPtr<USpringArmComponent> CameraBoom;
 
 	/** Follow camera */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
-	UCameraComponent* FollowCamera;
+	TObjectPtr<UCameraComponent> FollowCamera;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
-	UFloatingPawnMovement* FloatingPawnMovement;
+	TObjectPtr<UFloatingPawnMovement> FloatingPawnMovement;
 
 
 	//-------------------------
