@@ -43,14 +43,14 @@ struct FClockworkTimeData
 	// Member Variables
 	//-------------------------
 
-private:
-	UPROPERTY()
+protected:
+	UPROPERTY(BlueprintReadOnly)
 	FTimespan Duration{ FTimespan::FromMinutes(0.0) };
 
-	UPROPERTY()
+	UPROPERTY(BlueprintReadOnly)
 	FDateTime StartTime{ FDateTime::FDateTime() };
 
-	UPROPERTY()
+	UPROPERTY(BlueprintReadOnly)
 	FDateTime EndTime{ FDateTime::FDateTime() };
 
 
@@ -119,12 +119,12 @@ struct FClockworkTicketData
 	// Member Variables
 	//-------------------------
 
-private:
-	UPROPERTY()
-	int16 MaxTickets{ 10 };
+public:
+	UPROPERTY(BlueprintReadOnly)
+	int32 MaxTickets{ -1 };
 
-	UPROPERTY()
-	int16 CurrentTickets{ 0 };
+	UPROPERTY(BlueprintReadOnly)
+	int32 CurrentTickets{ 0 };
 
 
 	//-------------------------
@@ -146,19 +146,24 @@ public:
 public:
 	// --------------- Tickets --------------- //
 	
-	int16 GetRemainingTickets()
+	int32 GetRemainingTickets()
+	{
+		return MaxTickets - CurrentTickets;
+	}
+
+	int32 GetTicketCount()
 	{
 		return CurrentTickets;
 	}
 
-	int16 GetMaxTickets()
+	int32 GetMaxTickets()
 	{
 		return MaxTickets;
 	}
 
-	void AddTickets(int16 TicketsToAdd = 1)
+	void AddTickets(int32 TicketsToAdd = 1)
 	{
-		CurrentTickets = FMath::Min(CurrentTickets + TicketsToAdd, MaxTickets);
+		CurrentTickets = MaxTickets == -1 ? CurrentTickets + TicketsToAdd : FMath::Min(CurrentTickets + TicketsToAdd, MaxTickets);
 	}
 };
 
@@ -221,6 +226,13 @@ public:
 
 
 //-------------------------
+// Delegates
+//-------------------------
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEntityDied, const FClockworkEntityDeathData&, DeathData);
+
+
+//-------------------------
 // Classes
 //-------------------------
 
@@ -233,6 +245,7 @@ class AClockworkGameMode : public AGameModeBase
 	//-------------------------
 	// Member Variables
 	//-------------------------
+
 public:
 	// --------------- Class Defaults --------------- //
 
@@ -278,6 +291,11 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	FClockworkLivesData LifeData;
 
+	// --------------- Delegates --------------- //
+
+	UPROPERTY(BlueprintAssignable)
+	FOnEntityDied OnEntityDied;
+
 	// --------------- Debug --------------- //
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere)
@@ -293,8 +311,32 @@ public:
 
 
 	//-------------------------
-	// Public API
+	// Inherited
 	//-------------------------
 
+public:
+	void BeginPlay() override;
+
+
+	//-------------------------
+	// Const API
+	//-------------------------
+
+public:
+	UFUNCTION(BlueprintCallable)
+	FClockworkTicketData GetTicketData() const;
+	
+	UFUNCTION(BlueprintCallable)
+	FClockworkTimeData GetTimeData() const;
+	
+	UFUNCTION(BlueprintCallable)
+	FClockworkLivesData GetLivesData() const;
+
+
+	//-------------------------
+	// API
+	//-------------------------
+
+public:
 	void NotifyEntityDestruction(const FClockworkEntityDeathData& DeathData);
 };

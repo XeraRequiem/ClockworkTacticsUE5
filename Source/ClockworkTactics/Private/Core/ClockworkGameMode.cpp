@@ -19,7 +19,38 @@ AClockworkGameMode::AClockworkGameMode() :
 
 
 //-------------------------
-// Public API
+// Inherited
+//-------------------------
+
+void AClockworkGameMode::BeginPlay()
+{
+	TimeData.Start();
+	GameType = 255;
+}
+
+
+//-------------------------
+// Const API
+//-------------------------
+
+FClockworkTicketData AClockworkGameMode::GetTicketData() const
+{
+	return TicketData;
+}
+
+FClockworkTimeData AClockworkGameMode::GetTimeData() const
+{
+	return TimeData;
+}
+
+FClockworkLivesData AClockworkGameMode::GetLivesData() const
+{
+	return LifeData;
+}
+
+
+//-------------------------
+// API
 //-------------------------
 
 void AClockworkGameMode::NotifyEntityDestruction(const FClockworkEntityDeathData& DeathData)
@@ -27,4 +58,6 @@ void AClockworkGameMode::NotifyEntityDestruction(const FClockworkEntityDeathData
 	UE_LOG(LogGameMode, Verbose, TEXT("%s Killed %s"), *DeathData.KillerEntity, *DeathData.DeadEntity);
 
 	TicketData.AddTickets();
+
+	OnEntityDied.Broadcast(DeathData);
 }
