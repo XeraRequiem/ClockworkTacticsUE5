@@ -22,6 +22,7 @@ class AClockworkHexCharacter;
 //-------------------------
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCharacterSpawned, TSubclassOf<AClockworkHexCharacter>, SpawnedCharacter);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCharacterSelected, AClockworkHexCharacter*, SelectedCharacter);
  
 
 //-------------------------
@@ -43,14 +44,20 @@ public:
 	TObjectPtr<UInputMappingContext> DefaultMappingContext;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
-	TObjectPtr<UInputAction> TileSelectAction;
+	TObjectPtr<UInputAction> SelectAction;
 
 	UPROPERTY(BlueprintAssignable)
 	FOnCharacterSpawned OnCharacterSpawnedCallback;
 
+	UPROPERTY(BlueprintAssignable)
+	FOnCharacterSelected OnCharacterSelectedCallback;
+
 private:
 	UPROPERTY()
 	TSubclassOf<AClockworkHexCharacter> PendingHexCharacterClass;
+
+	UPROPERTY()
+	TObjectPtr<AClockworkHexCharacter> SelectedCharacter;
 
 
 	//-------------------------
@@ -93,5 +100,5 @@ public:
 
 protected:
 	UFUNCTION()
-	void SelectTile(const FInputActionValue& Value);
+	void Select(const FInputActionValue& Value);
 };

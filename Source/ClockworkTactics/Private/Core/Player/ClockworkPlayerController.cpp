@@ -12,6 +12,7 @@
 #include "Grid/ClockworkGrid.h"
 #include "Grid/ClockworkHex.h"
 
+
 //-------------------------
 // Constructor
 //-------------------------
@@ -42,7 +43,7 @@ void AClockworkPlayerController::SetupInputComponent()
 
 	if (UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent))
 	{
-		Input->BindAction(TileSelectAction, ETriggerEvent::Completed, this, &AClockworkPlayerController::SelectTile);
+		Input->BindAction(SelectAction, ETriggerEvent::Completed, this, &AClockworkPlayerController::Select);
 	}
 }
 
@@ -86,7 +87,7 @@ bool AClockworkPlayerController::HasPendingHexCharacterClass()
 // Event Handlers
 //-------------------------
 
-void AClockworkPlayerController::SelectTile(const FInputActionValue& Value)
+void AClockworkPlayerController::Select(const FInputActionValue& Value)
 {
 	//DrawDebugLine(GetWorld(), GetPawn()->GetActorLocation(), GetPawn()->GetActorLocation() + FVector(0, 0, 100), FColor::Green, false, 1.0f, 0, 5.0f);
 
@@ -142,6 +143,17 @@ void AClockworkPlayerController::SelectTile(const FInputActionValue& Value)
 		if (HitCharacter != nullptr)
 		{
 			UE_LOG(LogClockworkInput, Verbose, TEXT("AClockworkPlayerController::SelectTile: Hit Character: %s"), *HitCharacter->GetFriendlyName());
+
+			if (HitCharacter == SelectedCharacter)
+			{
+				SelectedCharacter = nullptr;
+			}
+			else
+			{
+				SelectedCharacter = HitCharacter;
+			}
+
+			OnCharacterSelectedCallback.Broadcast(SelectedCharacter);
 			return;
 		}
 

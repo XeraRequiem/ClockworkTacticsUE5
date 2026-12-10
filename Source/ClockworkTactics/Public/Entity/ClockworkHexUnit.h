@@ -67,9 +67,11 @@ class AClockworkHexUnit : public AClockworkHexEntity
 
 protected:
 	/* Unmodified Unit Stats */
+	UPROPERTY(BlueprintReadOnly)
 	FClockworkHexUnitData UnitData;
 
 	/* Current Unit Stats (modified by buffs, debuffs, etc.) */
+	UPROPERTY(BlueprintReadOnly)
 	FClockworkHexUnitData ModifiedUnitData;
 
 	uint16 Level{ 1 };
